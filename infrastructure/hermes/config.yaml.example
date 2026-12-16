@@ -1,0 +1,18 @@
+# Reference Hermes Agent config.yaml (placed in /opt/hermes-cloud/data/hermes/config.yaml if customizing)
+# Sensitive keys (OPENAI_API_KEY, API_SERVER_KEY) are injected via environment variables.
+
+model:
+  provider: openai
+  default: gpt-4o
+
+memory:
+  enabled: true
+  persist_sessions: true
+
+api_server:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8642
+
+logging:
+  level: INFO

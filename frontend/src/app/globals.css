@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8f7f4;
+  --foreground: #14120f;
+  --card: #ffffff;
+  --border: #e5e0d5;
+  --muted: #6e6759;
+  --accent: #b88928;
+}
+
+.dark {
+  --background: #090806;
+  --foreground: #f4f1ea;
+  --card: #12100d;
+  --border: #252017;
+  --muted: #8a8273;
+  --accent: #d4af37;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
