@@ -52,7 +52,7 @@ export function ChatSection() {
 
   const activeConversation = conversations.find((c) => c.id === activeId);
   const currentAgentName =
-    activeConversation?.agent_name || agents.find((a) => a.id === newChatAgentId)?.display_name || "Wilson";
+    activeConversation?.agent_name || agents.find((a) => a.id === newChatAgentId)?.display_name || "Lumen";
 
   useEffect(() => {
     if (activeId) {
@@ -204,7 +204,7 @@ export function ChatSection() {
       await loadConversations(search);
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
-        setError(err instanceof Error ? err.message : "Failed to communicate with Wilson");
+        setError(err instanceof Error ? err.message : "Failed to communicate with Lumen");
       }
     } finally {
       setStreaming(false);
@@ -350,9 +350,9 @@ export function ChatSection() {
           {messages.length === 0 && !streamText && (
             <div className="flex h-full items-center justify-center text-center">
               <div className="max-w-md space-y-2">
-                <p className="text-sm font-medium">Start a conversation with Wilson</p>
+                <p className="text-sm font-medium">Start a conversation with Lumen</p>
                 <p className="text-xs text-muted">
-                  All responses, tool executions, and memory updates are powered directly by your Lightsail Wilson Agent runtime.
+                  All responses, tool executions, and memory updates are powered directly by your private Lumen agent runtime.
                 </p>
               </div>
             </div>
@@ -417,7 +417,7 @@ export function ChatSection() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Message Wilson Agent..."
+              placeholder="Message Lumen Agent..."
               disabled={streaming}
               className="flex-1 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary/60"
             />

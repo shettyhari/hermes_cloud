@@ -90,7 +90,7 @@ export function ConversationsSection() {
 
         <div className="lg:col-span-2 rounded-lg border border-border bg-card p-4 space-y-3 max-h-[560px] overflow-y-auto">
           {!selected ? (
-            <p className="text-xs text-muted">Select a conversation to inspect messages and Wilson session ID.</p>
+            <p className="text-xs text-muted">Select a conversation to inspect messages and Lumen session ID.</p>
           ) : (
             <>
               <div className="border-b border-border pb-2">

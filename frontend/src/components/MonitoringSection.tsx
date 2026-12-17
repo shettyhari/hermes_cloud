@@ -53,12 +53,12 @@ export function MonitoringSection() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted">Wilson Runtime</div>
+          <div className="text-xs text-muted">Lumen Runtime</div>
           <div className="mt-1 text-base font-semibold capitalize">{metrics.hermes.status}</div>
           <div className="text-xs text-muted">{metrics.hermes.latency_ms ?? "-"} ms</div>
         </div>
         <div className="rounded-lg border border-border bg-card p-4">
-          <div className="text-xs text-muted">PostgreSQL (wilson_cloud)</div>
+          <div className="text-xs text-muted">PostgreSQL</div>
           <div className="mt-1 text-base font-semibold capitalize">{metrics.database.status}</div>
           <div className="text-xs text-muted">{metrics.database.latency_ms ?? "-"} ms</div>
         </div>

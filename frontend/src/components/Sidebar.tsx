@@ -6,7 +6,6 @@ import {
   Bot,
   Boxes,
   Brain,
-  Command,
   KeyRound,
   LayoutGrid,
   LogOut,
@@ -22,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { User } from "@/lib/api";
+import { LumenLogo } from "@/components/BrandLogo";
 
 export type NavSection =
   | "overview"
@@ -93,16 +93,6 @@ function initials(name: string) {
   );
 }
 
-/** Brand mark: the one place the lavender accent is used as a fill. */
-function BrandMark({ size = "md" }: { size?: "sm" | "md" }) {
-  const box = size === "sm" ? "h-6 w-6" : "h-7 w-7";
-  return (
-    <div className={`flex ${box} shrink-0 items-center justify-center rounded-md bg-primary text-on-primary`}>
-      <Command className="h-3.5 w-3.5" />
-    </div>
-  );
-}
-
 export function Sidebar({
   active,
   onSelect,
@@ -116,14 +106,8 @@ export function Sidebar({
   const navContent = (
     <div className="flex h-full flex-col border-r border-border bg-background">
       {/* Workspace header */}
-      <div className="flex h-14 items-center justify-between gap-2 px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <BrandMark />
-          <div className="min-w-0">
-            <div className="truncate text-[14px] font-semibold leading-tight tracking-tight">Wilson Cloud</div>
-            <div className="truncate text-[11px] leading-tight text-muted">Private AI workspace</div>
-          </div>
-        </div>
+      <div className="flex h-16 items-center justify-between gap-2 px-5">
+        <LumenLogo size="sm" />
         <button
           onClick={() => setMobileOpen(false)}
           className="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-foreground md:hidden"
@@ -210,8 +194,8 @@ export function Sidebar({
         >
           <Menu className="h-5 w-5" />
         </button>
-        <span className="flex items-center gap-2 text-[14px] font-semibold tracking-tight">
-          <BrandMark size="sm" /> Wilson Cloud
+        <span className="flex items-center">
+          <LumenLogo size="sm" tagline={false} />
         </span>
         <span className="w-8" />
       </div>

@@ -74,7 +74,7 @@ export function OverviewSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Command Center.</h1>
-          <p className="text-xs text-muted">Real-time Wilson Agent, Lightsail infrastructure, and channel status</p>
+          <p className="text-xs text-muted">Real-time Lumen Agent, Lightsail infrastructure, and channel status</p>
         </div>
         <button
           onClick={load}
@@ -88,7 +88,7 @@ export function OverviewSection() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center justify-between text-xs text-muted">
-            <span>Wilson Agent</span>
+            <span>Lumen Agent</span>
             <Bot className="h-4 w-4 text-primary" />
           </div>
           <div className="mt-2 flex items-center gap-2">

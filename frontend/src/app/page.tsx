@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Command } from "lucide-react";
+import { LumenLogo } from "@/components/BrandLogo";
 import { apiFetch, User } from "@/lib/api";
 import { NavSection, Sidebar } from "@/components/Sidebar";
 import { OverviewSection } from "@/components/OverviewSection";
@@ -81,13 +81,8 @@ export default function HomePage() {
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="w-full max-w-sm space-y-7">
           <div className="space-y-4 text-center">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-on-primary">
-              <Command className="h-5 w-5" />
-            </div>
-            <div className="space-y-1">
-              <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.6px]">Log in to Wilson Cloud</h1>
-              <p className="text-sm text-muted">Your private AI agent workspace</p>
-            </div>
+            <LumenLogo size="lg" />
+            <h1 className="pt-3 text-[15px] font-medium text-muted">Log in to your workspace</h1>
           </div>
           <div className="rounded-xl border border-border bg-card p-6">
 
@@ -99,7 +94,7 @@ export default function HomePage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@wilsoncloud.com"
+                placeholder="you@company.com"
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus:border-primary/60"
               />
             </div>

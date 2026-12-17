@@ -89,7 +89,7 @@ export function AgentSection() {
     }
   };
 
-  if (!data) return <div className="p-6 text-sm text-muted">Loading Wilson Agent status...</div>;
+  if (!data) return <div className="p-6 text-sm text-muted">Loading Lumen Agent status...</div>;
 
   const isOnline = data.agent.status === "online";
   const modelChoices = Array.from(new Set([...DEFAULT_MODELS, ...(data.available_models || []), modelInput]));
@@ -132,7 +132,7 @@ export function AgentSection() {
             {isOnline ? "Operational" : "Offline"}
           </div>
           <div className="mt-1 text-xs text-muted">
-            Wilson Agent • Official runtime ({data.agent.runtime_version}) • {data.active_sessions.length} active sessions
+            Lumen Agent • Official runtime ({data.agent.runtime_version}) • {data.active_sessions.length} active sessions
           </div>
         </div>
 
@@ -158,7 +158,7 @@ export function AgentSection() {
           onClick={() => control("restart")}
           className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-primary/40 disabled:opacity-50"
         >
-          <RotateCcw className="h-3.5 w-3.5 text-primary" /> Restart Wilson Runtime
+          <RotateCcw className="h-3.5 w-3.5 text-primary" /> Restart Lumen Runtime
         </button>
       </div>
 
@@ -178,14 +178,14 @@ export function AgentSection() {
           ))}
         </select>
         <p className="text-[11px] text-muted">
-          Persisted in PostgreSQL <span className="font-mono">wilson_cloud</span> and applied to new Wilson Agent turns.
+          Persisted in PostgreSQL and applied to new Lumen Agent turns.
         </p>
       </div>
 
       {/* Runtime Container Logs */}
       <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
-          <Terminal className="h-4 w-4 text-primary" /> Wilson Container Logs
+          <Terminal className="h-4 w-4 text-primary" /> Lumen Container Logs
         </div>
         <pre className="max-h-72 overflow-auto rounded-xl border border-border bg-background p-4 font-mono text-[12px] text-ink-muted">
           {logs || "Container logs available when running on Docker/Lightsail."}

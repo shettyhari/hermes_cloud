@@ -17,6 +17,9 @@
   --border: 227 228 231;
   --border-strong: 210 212 216;
   --foreground: 15 16 17;
+  --brand-ink: 11 22 56; /* Lumen navy */
+  --brand-sub: 90 92 98;
+  --brand-blue: 29 111 242;
   --ink-muted: 60 65 73;
   --muted: 107 111 118;
   --ink-tertiary: 154 158 165;
@@ -35,6 +38,9 @@
   --border: 35 37 42; /* hairline #23252a */
   --border-strong: 52 52 58; /* #34343a */
   --foreground: 247 248 248; /* ink #f7f8f8 */
+  --brand-ink: 247 248 248;
+  --brand-sub: 138 143 152;
+  --brand-blue: 74 144 255;
   --ink-muted: 208 214 224; /* #d0d6e0 */
   --muted: 138 143 152; /* ink-subtle #8a8f98 */
   --ink-tertiary: 98 102 109; /* #62666d */

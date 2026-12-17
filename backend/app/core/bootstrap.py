@@ -162,13 +162,16 @@ async def bootstrap_database(db: AsyncSession) -> None:
 
     # 4b. The primary agent is the Hermes "default" profile, owned by the initial admin.
     res = await db.execute(select(AgentProfile).where(AgentProfile.agent_id == agent.id))
-    if not res.scalar_one_or_none():
+    existing_profile = res.scalar_one_or_none()
+    if existing_profile and existing_profile.display_name == "Wilson (Default)":
+        existing_profile.display_name = "Lumen (Default)"  # product renamed; keep user-chosen names
+    if not existing_profile:
         db.add(
             AgentProfile(
                 agent_id=agent.id,
                 owner_user_id=admin_user.id,
                 profile_name="default",
-                display_name="Wilson (Default)",
+                display_name="Lumen (Default)",
                 description="The main Hermes agent (default profile).",
                 is_default=True,
                 provisioning_status="ready",

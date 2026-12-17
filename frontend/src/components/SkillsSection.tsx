@@ -22,12 +22,12 @@ interface ToolExecution {
 
 const DEFAULT_SKILL_TEMPLATE = `---
 name: custom-skill
-description: Describe what this Wilson skill does
+description: Describe what this Lumen skill does
 ---
 
 # Instructions
 
-Provide clear step-by-step instructions for Wilson Agent.
+Provide clear step-by-step instructions for Lumen Agent.
 `;
 
 export function SkillsSection() {
@@ -152,7 +152,7 @@ export function SkillsSection() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Skills & Tools.</h1>
-          <p className="text-xs text-muted">Installed Wilson Agent skills, native tools, and execution history</p>
+          <p className="text-xs text-muted">Installed Lumen Agent skills, native tools, and execution history</p>
         </div>
         <button
           onClick={() => {
@@ -181,7 +181,7 @@ export function SkillsSection() {
       {creating && (
         <form onSubmit={handleCreate} className="rounded-lg border border-primary/30 bg-card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-primary">Create New Wilson Skill</h2>
+            <h2 className="text-sm font-medium text-primary">Create New Lumen Skill</h2>
             <button type="button" onClick={() => setCreating(false)} className="rounded p-1 text-muted hover:bg-background">
               <X className="h-4 w-4" />
             </button>
@@ -257,9 +257,9 @@ export function SkillsSection() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-          <h2 className="text-sm font-medium">Installed Wilson Skills ({data?.skills.length ?? 0})</h2>
+          <h2 className="text-sm font-medium">Installed Lumen Skills ({data?.skills.length ?? 0})</h2>
           {!data?.skills.length ? (
-            <p className="text-xs text-muted">No custom skills found in Wilson data directory yet.</p>
+            <p className="text-xs text-muted">No custom skills found in Lumen data directory yet.</p>
           ) : (
             <div className="space-y-2">
               {data.skills.map((s) => (

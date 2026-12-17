@@ -129,7 +129,7 @@ export function MemorySection() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Intelligence.</h1>
           <p className="text-xs text-muted">
-            Manage Wilson native persistent memory (MEMORY.md, USER.md, SOUL.md, memories/*.md).
+            Manage Lumen native persistent memory (MEMORY.md, USER.md, SOUL.md, memories/*.md).
           </p>
         </div>
         <button
@@ -161,7 +161,7 @@ export function MemorySection() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search across Wilson memory files..."
+            placeholder="Search across Lumen memory files..."
             className="w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-xs outline-none focus:border-primary/60"
           />
         </div>
@@ -190,7 +190,7 @@ export function MemorySection() {
             <Brain className="h-4 w-4 text-primary" /> Native Memory Files
           </div>
           {files.length === 0 ? (
-            <p className="text-xs text-muted">No Wilson memory files found yet.</p>
+            <p className="text-xs text-muted">No Lumen memory files found yet.</p>
           ) : (
             files.map((f) => (
               <div
