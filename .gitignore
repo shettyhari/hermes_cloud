@@ -5,6 +5,8 @@
 __pycache__/
 *.pyc
 *.db
+*.tar.gz
+hermes-cloud.tar.gz
 node_modules/
 .next/
 data/
