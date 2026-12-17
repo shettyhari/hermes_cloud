@@ -226,7 +226,7 @@ export function ChatSection() {
         <div className="p-3 space-y-2 border-b border-border">
           <button
             onClick={handleNewChat}
-            className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#d4af37] px-3 py-2 text-xs font-semibold text-black hover:bg-[#e2be4b]"
+            className="flex w-full items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
           >
             <Plus className="h-3.5 w-3.5" /> New Chat
           </button>
@@ -235,7 +235,7 @@ export function ChatSection() {
               value={newChatAgentId}
               onChange={(e) => setNewChatAgentId(e.target.value)}
               title="Agent for new chats"
-              className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs outline-none focus:border-[#d4af37]/60"
+              className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs outline-none focus:border-primary/60"
             >
               {agents.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -253,7 +253,7 @@ export function ChatSection() {
                 loadConversations(e.target.value);
               }}
               placeholder="Search conversations..."
-              className="w-full rounded-md border border-border bg-background py-1.5 pl-8 pr-3 text-xs outline-none focus:border-indigo-500"
+              className="w-full rounded-md border border-border bg-background py-1.5 pl-8 pr-3 text-xs outline-none focus:border-primary/60"
             />
           </div>
         </div>
@@ -264,7 +264,7 @@ export function ChatSection() {
               onClick={() => editingId !== c.id && setActiveId(c.id)}
               className={`group flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                 activeId === c.id
-                  ? "bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/25"
+                  ? "bg-primary/15 text-primary border border-primary/25"
                   : "hover:bg-background text-foreground border border-transparent"
               }`}
             >
@@ -274,11 +274,11 @@ export function ChatSection() {
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
                     autoFocus
-                    className="w-full rounded border border-[#d4af37]/40 bg-background px-2 py-1 text-xs text-foreground outline-none"
+                    className="w-full rounded border border-primary/40 bg-background px-2 py-1 text-xs text-foreground outline-none"
                   />
                   <button
                     type="submit"
-                    className="rounded p-1 text-emerald-400 hover:bg-emerald-500/10"
+                    className="rounded p-1 text-success hover:bg-success/10"
                     title="Save title"
                   >
                     <Check className="h-3.5 w-3.5" />
@@ -308,7 +308,7 @@ export function ChatSection() {
                     <button
                       type="button"
                       onClick={(e) => handleStartRename(e, c)}
-                      className="rounded p-1 text-muted hover:bg-background hover:text-[#d4af37]"
+                      className="rounded p-1 text-muted hover:bg-background hover:text-primary"
                       title="Rename conversation"
                     >
                       <Pencil className="h-3 w-3" />
@@ -316,7 +316,7 @@ export function ChatSection() {
                     <button
                       type="button"
                       onClick={(e) => handleDeleteConversation(e, c.id)}
-                      className="rounded p-1 text-muted hover:bg-red-500/10 hover:text-red-400"
+                      className="rounded p-1 text-muted hover:bg-danger/10 hover:text-danger"
                       title="Delete conversation"
                     >
                       <Trash2 className="h-3 w-3" />
@@ -363,7 +363,7 @@ export function ChatSection() {
               <div
                 className={`group relative max-w-3xl rounded-lg px-4 py-3 text-sm ${
                   m.sender_type === "user"
-                    ? "bg-[#d4af37] text-black font-medium"
+                    ? "border border-border-strong bg-surface-2 text-foreground"
                     : "border border-border bg-card text-foreground"
                 }`}
               >
@@ -379,7 +379,7 @@ export function ChatSection() {
                     onClick={() => copyText(m.id, m.content)}
                     className="mt-2 inline-flex items-center gap-1 text-[11px] text-muted hover:text-foreground"
                   >
-                    {copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                    {copiedId === m.id ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                     {copiedId === m.id ? "Copied" : "Copy"}
                   </button>
                 )}
@@ -405,7 +405,7 @@ export function ChatSection() {
           )}
 
           {error && (
-            <div className="rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+            <div className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
               {error}
             </div>
           )}
@@ -419,13 +419,13 @@ export function ChatSection() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Message Wilson Agent..."
               disabled={streaming}
-              className="flex-1 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-indigo-500"
+              className="flex-1 rounded-md border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary/60"
             />
             {streaming ? (
               <button
                 type="button"
                 onClick={handleStop}
-                className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-4 py-2.5 text-xs font-medium text-white hover:bg-red-500"
+                className="inline-flex items-center gap-1.5 rounded-md bg-danger px-4 py-2.5 text-xs font-medium text-white hover:bg-danger"
               >
                 <Square className="h-3.5 w-3.5" /> Stop
               </button>
@@ -433,7 +433,7 @@ export function ChatSection() {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-2.5 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" /> Send
               </button>

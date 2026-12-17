@@ -100,14 +100,14 @@ export function AgentSection() {
         <h1 className="text-2xl font-semibold tracking-tight">Agent Control.</h1>
         <button
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted hover:border-[#d4af37]/40 hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3.5 py-1.5 text-xs text-muted hover:border-primary/40 hover:text-foreground"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
       </div>
 
       {msg && (
-        <div className="rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 px-4 py-2.5 text-xs text-foreground">
+        <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs text-foreground">
           {msg}
         </div>
       )}
@@ -119,8 +119,8 @@ export function AgentSection() {
           <span
             className={`rounded-full px-3 py-0.5 text-[11px] font-medium ${
               isOnline
-                ? "border border-emerald-500/25 bg-emerald-500/15 text-emerald-400"
-                : "border border-red-500/25 bg-red-500/15 text-red-400"
+                ? "border border-success/25 bg-success/15 text-success"
+                : "border border-danger/25 bg-danger/15 text-danger"
             }`}
           >
             {isOnline ? "Active" : data.agent.status}
@@ -140,25 +140,25 @@ export function AgentSection() {
           <button
             disabled={busy}
             onClick={() => control("start")}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-[#d4af37]/40 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-primary/40 disabled:opacity-50"
           >
-            <Play className="h-3.5 w-3.5 text-emerald-400" /> Start
+            <Play className="h-3.5 w-3.5 text-success" /> Start
           </button>
           <button
             disabled={busy}
             onClick={() => control("stop")}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-red-500/40 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-danger/40 disabled:opacity-50"
           >
-            <Square className="h-3.5 w-3.5 text-red-400" /> Stop
+            <Square className="h-3.5 w-3.5 text-danger" /> Stop
           </button>
         </div>
 
         <button
           disabled={busy}
           onClick={() => control("restart")}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-[#d4af37]/40 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-background/70 px-5 py-2.5 text-xs font-medium hover:border-primary/40 disabled:opacity-50"
         >
-          <RotateCcw className="h-3.5 w-3.5 text-[#d4af37]" /> Restart Wilson Runtime
+          <RotateCcw className="h-3.5 w-3.5 text-primary" /> Restart Wilson Runtime
         </button>
       </div>
 
@@ -169,7 +169,7 @@ export function AgentSection() {
           value={modelInput}
           disabled={busy}
           onChange={(e) => saveModel(e.target.value)}
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium outline-none focus:border-[#d4af37]/60"
+          className="w-full rounded-md border border-border bg-background px-4 py-3 text-sm font-medium outline-none focus:border-primary/60"
         >
           {modelChoices.map((m) => (
             <option key={m} value={m}>
@@ -185,9 +185,9 @@ export function AgentSection() {
       {/* Runtime Container Logs */}
       <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2 text-xs font-medium text-muted">
-          <Terminal className="h-4 w-4 text-[#d4af37]" /> Wilson Container Logs
+          <Terminal className="h-4 w-4 text-primary" /> Wilson Container Logs
         </div>
-        <pre className="max-h-72 overflow-auto rounded-xl border border-border bg-black/80 p-4 font-mono text-[11px] text-emerald-300/90">
+        <pre className="max-h-72 overflow-auto rounded-xl border border-border bg-background p-4 font-mono text-[12px] text-ink-muted">
           {logs || "Container logs available when running on Docker/Lightsail."}
         </pre>
       </div>

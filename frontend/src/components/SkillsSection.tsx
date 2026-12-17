@@ -160,7 +160,7 @@ export function SkillsSection() {
             setEditingSkill(null);
             setStatusMsg(null);
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-2 text-xs font-semibold text-black hover:bg-[#e2be4b]"
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
         >
           <Plus className="h-3.5 w-3.5" /> New Skill
         </button>
@@ -170,8 +170,8 @@ export function SkillsSection() {
         <div
           className={`rounded-lg border px-3.5 py-2 text-xs ${
             statusMsg.type === "ok"
-              ? "border-[#d4af37]/30 bg-[#d4af37]/10 text-foreground"
-              : "border-red-500/40 bg-red-500/10 text-red-400"
+              ? "border-primary/30 bg-primary/10 text-foreground"
+              : "border-danger/40 bg-danger/10 text-danger"
           }`}
         >
           {statusMsg.text}
@@ -179,9 +179,9 @@ export function SkillsSection() {
       )}
 
       {creating && (
-        <form onSubmit={handleCreate} className="rounded-lg border border-[#d4af37]/30 bg-card p-4 space-y-3">
+        <form onSubmit={handleCreate} className="rounded-lg border border-primary/30 bg-card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-[#d4af37]">Create New Wilson Skill</h2>
+            <h2 className="text-sm font-medium text-primary">Create New Wilson Skill</h2>
             <button type="button" onClick={() => setCreating(false)} className="rounded p-1 text-muted hover:bg-background">
               <X className="h-4 w-4" />
             </button>
@@ -191,27 +191,27 @@ export function SkillsSection() {
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Skill folder name (e.g. executive-briefing)"
             required
-            className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs outline-none focus:border-primary/60"
           />
           <textarea
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
             rows={10}
             required
-            className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+            className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-primary/60"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCreating(false)}
-              className="rounded-full border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
+              className="rounded-md border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" /> {busy ? "Creating..." : "Create Skill"}
             </button>
@@ -220,9 +220,9 @@ export function SkillsSection() {
       )}
 
       {editingSkill && (
-        <form onSubmit={handleSaveEdit} className="rounded-lg border border-[#d4af37]/30 bg-card p-4 space-y-3">
+        <form onSubmit={handleSaveEdit} className="rounded-lg border border-primary/30 bg-card p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium text-[#d4af37]">
+            <h2 className="text-sm font-medium text-primary">
               Editing <span className="font-mono">{editingSkill}/SKILL.md</span>
             </h2>
             <button type="button" onClick={() => setEditingSkill(null)} className="rounded p-1 text-muted hover:bg-background">
@@ -234,20 +234,20 @@ export function SkillsSection() {
             onChange={(e) => setEditContent(e.target.value)}
             rows={12}
             required
-            className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+            className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-primary/60"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditingSkill(null)}
-              className="rounded-full border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
+              className="rounded-md border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" /> {busy ? "Saving..." : "Save SKILL.md"}
             </button>
@@ -271,9 +271,9 @@ export function SkillsSection() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleToggle(s.name)}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[10px] font-medium transition-colors ${
                           s.enabled
-                            ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
+                            ? "border-success/30 bg-success/15 text-success hover:bg-success/25"
                             : "border-border bg-card text-muted hover:text-foreground"
                         }`}
                         title={s.enabled ? "Disable skill" : "Enable skill"}
@@ -285,7 +285,7 @@ export function SkillsSection() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleOpenEdit(s.name)}
-                        className="rounded p-1 text-muted hover:bg-card hover:text-[#d4af37]"
+                        className="rounded p-1 text-muted hover:bg-card hover:text-primary"
                         title="Edit SKILL.md"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -294,7 +294,7 @@ export function SkillsSection() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleDelete(s.name)}
-                        className="rounded p-1 text-muted hover:bg-red-500/10 hover:text-red-400"
+                        className="rounded p-1 text-muted hover:bg-danger/10 hover:text-danger"
                         title="Delete skill"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function SkillsSection() {
               <div key={t.name} className="rounded-md border border-border bg-background p-3">
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-xs font-semibold font-mono">
-                    <Wrench className="h-3.5 w-3.5 text-[#d4af37]" /> {t.name}
+                    <Wrench className="h-3.5 w-3.5 text-primary" /> {t.name}
                   </span>
                   <span className="text-[10px] text-muted">{t.permission}</span>
                 </div>
@@ -347,11 +347,11 @@ export function SkillsSection() {
                     <td className="py-2 pr-4 font-mono">{ex.tool_name}</td>
                     <td className="py-2 pr-4">
                       {ex.status === "success" ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-success">
                           <CheckCircle2 className="h-3.5 w-3.5" /> success
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-red-400">
+                        <span className="inline-flex items-center gap-1 text-danger">
                           <XCircle className="h-3.5 w-3.5" /> {ex.status}
                         </span>
                       )}

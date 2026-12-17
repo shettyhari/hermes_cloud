@@ -61,13 +61,13 @@ export function OverviewSection() {
   }, []);
 
   if (loading) return <div className="p-6 text-sm text-muted">Loading live platform telemetry...</div>;
-  if (error || !data) return <div className="p-6 text-sm text-red-400">{error || "No data"}</div>;
+  if (error || !data) return <div className="p-6 text-sm text-danger">{error || "No data"}</div>;
 
   const { metrics, counts, integrations } = data;
   const statusPill = (st: string) =>
     st === "online" || st === "connected"
-      ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-      : "bg-red-500/15 text-red-400 border-red-500/30";
+      ? "bg-success/15 text-success border-success/30"
+      : "bg-danger/15 text-danger border-danger/30";
 
   return (
     <div className="space-y-6 p-6">
@@ -78,7 +78,7 @@ export function OverviewSection() {
         </div>
         <button
           onClick={load}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted hover:border-[#d4af37]/40 hover:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3.5 py-1.5 text-xs text-muted hover:border-primary/40 hover:text-foreground"
         >
           <RefreshCw className="h-3.5 w-3.5" /> Refresh
         </button>
@@ -89,7 +89,7 @@ export function OverviewSection() {
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center justify-between text-xs text-muted">
             <span>Wilson Agent</span>
-            <Bot className="h-4 w-4 text-[#d4af37]" />
+            <Bot className="h-4 w-4 text-primary" />
           </div>
           <div className="mt-2 flex items-center gap-2">
             <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusPill(metrics.hermes.status)}`}>
@@ -104,7 +104,7 @@ export function OverviewSection() {
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center justify-between text-xs text-muted">
             <span>Server & Uptime</span>
-            <Activity className="h-4 w-4 text-emerald-400" />
+            <Activity className="h-4 w-4 text-success" />
           </div>
           <div className="mt-2 flex items-center justify-between">
             <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusPill(metrics.server_status)}`}>
@@ -139,7 +139,7 @@ export function OverviewSection() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-card p-4 space-y-4">
           <h2 className="text-sm font-medium flex items-center gap-2">
-            <HardDrive className="h-4 w-4 text-[#d4af37]" /> Server Resources
+            <HardDrive className="h-4 w-4 text-primary" /> Server Resources
           </h2>
           {[
             { label: "CPU Usage", pct: metrics.cpu_percent, sub: `${metrics.cpu_percent}%` },
@@ -152,7 +152,7 @@ export function OverviewSection() {
                 <span className="font-mono text-muted">{item.sub}</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-background">
-                <div className="h-full bg-[#d4af37] transition-all" style={{ width: `${Math.min(item.pct, 100)}%` }} />
+                <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(item.pct, 100)}%` }} />
               </div>
             </div>
           ))}
@@ -203,15 +203,15 @@ export function OverviewSection() {
 
         <div className="rounded-lg border border-border bg-card p-4">
           <h2 className="mb-3 text-sm font-medium flex items-center gap-1.5">
-            <AlertTriangle className="h-4 w-4 text-red-400" /> Recent Errors
+            <AlertTriangle className="h-4 w-4 text-danger" /> Recent Errors
           </h2>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {data.recent_errors.length === 0 ? (
               <p className="text-xs text-muted">No recent errors.</p>
             ) : (
               data.recent_errors.map((e) => (
-                <div key={e.id} className="rounded-md border border-red-500/30 bg-red-500/5 p-2.5 text-xs">
-                  <div className="flex justify-between text-[11px] text-red-400">
+                <div key={e.id} className="rounded-md border border-danger/30 bg-danger/5 p-2.5 text-xs">
+                  <div className="flex justify-between text-[11px] text-danger">
                     <span className="font-mono">{e.event_type}</span>
                     <span>{new Date(e.created_at).toLocaleString()}</span>
                   </div>

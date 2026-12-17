@@ -71,7 +71,7 @@ export function MonitoringSection() {
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h2 className="text-sm font-medium flex items-center gap-2">
-          <Activity className="h-4 w-4 text-[#d4af37]" /> System Event & Error Logs
+          <Activity className="h-4 w-4 text-primary" /> System Event & Error Logs
         </h2>
         <div className="space-y-2 max-h-96 overflow-y-auto">
           {logs.map((l) => (

@@ -137,7 +137,7 @@ export function MemorySection() {
             setCreating(true);
             setStatusMsg(null);
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-2 text-xs font-semibold text-black hover:bg-[#e2be4b]"
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
         >
           <Plus className="h-3.5 w-3.5" /> New Memory File
         </button>
@@ -147,8 +147,8 @@ export function MemorySection() {
         <div
           className={`rounded-lg border px-3.5 py-2 text-xs ${
             statusMsg.type === "ok"
-              ? "border-[#d4af37]/30 bg-[#d4af37]/10 text-foreground"
-              : "border-red-500/40 bg-red-500/10 text-red-400"
+              ? "border-primary/30 bg-primary/10 text-foreground"
+              : "border-danger/40 bg-danger/10 text-danger"
           }`}
         >
           {statusMsg.text}
@@ -162,10 +162,10 @@ export function MemorySection() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search across Wilson memory files..."
-            className="w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-xs outline-none focus:border-[#d4af37]/60"
+            className="w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-xs outline-none focus:border-primary/60"
           />
         </div>
-        <button type="submit" className="rounded-full bg-[#d4af37] px-4 py-2 text-xs font-semibold text-black hover:bg-[#e2be4b]">
+        <button type="submit" className="rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover">
           Search Memory
         </button>
       </form>
@@ -175,7 +175,7 @@ export function MemorySection() {
           <div className="text-xs font-medium">Search Results ({matches.length})</div>
           {matches.map((m, idx) => (
             <div key={idx} className="rounded-md border border-border bg-background p-2 text-xs">
-              <span className="font-mono text-[#d4af37]">
+              <span className="font-mono text-primary">
                 {m.file}:{m.line}
               </span>{" "}
               — {m.snippet}
@@ -187,7 +187,7 @@ export function MemorySection() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-lg border border-border bg-card p-4 space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <Brain className="h-4 w-4 text-[#d4af37]" /> Native Memory Files
+            <Brain className="h-4 w-4 text-primary" /> Native Memory Files
           </div>
           {files.length === 0 ? (
             <p className="text-xs text-muted">No Wilson memory files found yet.</p>
@@ -196,7 +196,7 @@ export function MemorySection() {
               <div
                 key={f.path}
                 className={`group flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-xs ${
-                  selectedPath === f.path && !creating ? "border-[#d4af37]/50 bg-[#d4af37]/10" : "border-border bg-background"
+                  selectedPath === f.path && !creating ? "border-primary/50 bg-primary/10" : "border-border bg-background"
                 }`}
               >
                 <button
@@ -214,7 +214,7 @@ export function MemorySection() {
                       type="button"
                       disabled={saving}
                       onClick={() => handleDelete(f.path)}
-                      className="rounded p-1 text-muted opacity-0 group-hover:opacity-100 hover:bg-red-500/10 hover:text-red-400 transition-opacity"
+                      className="rounded p-1 text-muted opacity-0 group-hover:opacity-100 hover:bg-danger/10 hover:text-danger transition-opacity"
                       title={`Delete ${f.path}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -230,7 +230,7 @@ export function MemorySection() {
           {creating ? (
             <form onSubmit={handleCreate} className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#d4af37]">Create New Memory File</span>
+                <span className="text-xs font-semibold text-primary">Create New Memory File</span>
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
@@ -244,27 +244,27 @@ export function MemorySection() {
                 onChange={(e) => setNewPath(e.target.value)}
                 placeholder="e.g. memories/preferences.md or USER.md"
                 required
-                className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 font-mono text-xs outline-none focus:border-primary/60"
               />
               <textarea
                 value={newContent}
                 onChange={(e) => setNewContent(e.target.value)}
                 rows={14}
                 placeholder="# Memory content..."
-                className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+                className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-primary/60"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
-                  className="rounded-full border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
+                  className="rounded-md border border-border px-4 py-1.5 text-xs text-muted hover:text-foreground"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-1.5 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" /> {saving ? "Creating..." : "Create File"}
                 </button>
@@ -280,7 +280,7 @@ export function MemorySection() {
                       type="button"
                       disabled={saving}
                       onClick={() => handleDelete(selectedPath)}
-                      className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs text-red-400 hover:bg-red-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-md border border-danger/30 bg-danger/10 px-3 py-1 text-xs text-danger hover:bg-danger/20 disabled:opacity-50"
                     >
                       <Trash2 className="h-3 w-3" /> Delete
                     </button>
@@ -288,7 +288,7 @@ export function MemorySection() {
                       type="button"
                       disabled={saving}
                       onClick={handleSave}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-3.5 py-1 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-1 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
                     >
                       <Save className="h-3 w-3" /> {saving ? "Saving..." : "Save Changes"}
                     </button>
@@ -300,7 +300,7 @@ export function MemorySection() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={18}
-                  className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+                  className="w-full rounded-md border border-border bg-background p-3 font-mono text-xs outline-none focus:border-primary/60"
                 />
               ) : (
                 <pre className="max-h-[480px] overflow-auto rounded-md bg-background p-3 font-mono text-xs whitespace-pre-wrap text-muted">

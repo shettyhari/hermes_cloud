@@ -57,7 +57,7 @@ export function ConversationsSection() {
           <option value="telegram">Telegram</option>
           <option value="whatsapp">WhatsApp</option>
         </select>
-        <button onClick={load} className="rounded-full bg-[#d4af37] px-4 py-2 text-xs font-semibold text-black">
+        <button onClick={load} className="rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary">
           Filter
         </button>
       </div>
@@ -72,11 +72,11 @@ export function ConversationsSection() {
                 key={c.id}
                 onClick={() => inspect(c)}
                 className={`w-full rounded-md border p-3 text-left text-xs ${
-                  selected?.id === c.id ? "border-[#d4af37]/50 bg-[#d4af37]/10" : "border-border bg-background"
+                  selected?.id === c.id ? "border-primary/50 bg-primary/10" : "border-border bg-background"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded bg-[#d4af37]/15 px-1.5 py-0.5 text-[10px] font-mono text-[#d4af37]">
+                  <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-mono text-primary">
                     {c.channel_code}
                   </span>
                   <span className="text-[10px] text-muted">{c.message_count} msgs</span>

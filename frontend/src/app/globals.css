@@ -2,27 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens follow the Linear design language (awesome-design-md / linear.app):
+ * near-black canvas, a four-step surface ladder, hairline borders instead of shadows,
+ * and one scarce lavender accent for primary actions, focus and the brand mark.
+ * Values are RGB channels so Tailwind opacity modifiers work (bg-primary/10).
+ */
 :root {
-  --background: #f8f7f4;
-  --foreground: #14120f;
-  --card: #ffffff;
-  --border: #e5e0d5;
-  --muted: #6e6759;
-  --accent: #b88928;
+  /* Light theme: Linear's inverse surfaces */
+  --background: 255 255 255;
+  --surface-1: 246 247 247;
+  --surface-2: 239 240 241;
+  --surface-3: 232 233 235;
+  --border: 227 228 231;
+  --border-strong: 210 212 216;
+  --foreground: 15 16 17;
+  --ink-muted: 60 65 73;
+  --muted: 107 111 118;
+  --ink-tertiary: 154 158 165;
+  --primary: 94 106 210;
+  --primary-hover: 113 124 222;
+  --on-primary: 255 255 255;
+  --success: 39 166 68;
+  --danger: 220 70 70;
 }
 
 .dark {
-  --background: #090806;
-  --foreground: #f4f1ea;
-  --card: #12100d;
-  --border: #252017;
-  --muted: #8a8273;
-  --accent: #d4af37;
+  --background: 1 1 2; /* canvas #010102 */
+  --surface-1: 15 16 17; /* #0f1011 */
+  --surface-2: 20 21 22; /* #141516 */
+  --surface-3: 24 25 26; /* #18191a */
+  --border: 35 37 42; /* hairline #23252a */
+  --border-strong: 52 52 58; /* #34343a */
+  --foreground: 247 248 248; /* ink #f7f8f8 */
+  --ink-muted: 208 214 224; /* #d0d6e0 */
+  --muted: 138 143 152; /* ink-subtle #8a8f98 */
+  --ink-tertiary: 98 102 109; /* #62666d */
+  --primary: 94 106 210; /* lavender #5e6ad2 */
+  --primary-hover: 130 143 255; /* #828fff */
+  --on-primary: 255 255 255;
+  --success: 39 166 68; /* #27a644 */
+  --danger: 235 87 87;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: rgb(var(--background));
+  color: rgb(var(--foreground));
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Display type: weight 600 with measured negative tracking */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* Focus ring: 2px lavender at 50% opacity */
+:focus-visible {
+  outline: 2px solid rgb(var(--primary) / 0.5);
+  outline-offset: 2px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: 0;
+}
+
+::selection {
+  background: rgb(var(--primary) / 0.35);
+}
+
+/* Quiet scrollbars on the dark canvas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--border-strong)) transparent;
 }

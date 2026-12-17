@@ -71,7 +71,7 @@ export default function HomePage() {
   if (checkingAuth) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted">
-        Initializing Wilson Cloud...
+        Loading…
       </div>
     );
   }
@@ -79,16 +79,17 @@ export default function HomePage() {
   if (!user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
-        <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-7 shadow-2xl space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#17140e] text-[#d4af37]">
+        <div className="w-full max-w-sm space-y-7">
+          <div className="space-y-4 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-on-primary">
               <Command className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="text-sm font-semibold tracking-[0.14em] uppercase">WILSON</h1>
-              <p className="text-[10px] tracking-[0.2em] uppercase text-muted">CLOUD/PRIVATEAI</p>
+            <div className="space-y-1">
+              <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.6px]">Log in to Wilson Cloud</h1>
+              <p className="text-sm text-muted">Your private AI agent workspace</p>
             </div>
           </div>
+          <div className="rounded-xl border border-border bg-card p-6">
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
@@ -99,7 +100,7 @@ export default function HomePage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@wilsoncloud.com"
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]/60"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus:border-primary/60"
               />
             </div>
             <div className="space-y-1.5">
@@ -110,22 +111,23 @@ export default function HomePage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-[#d4af37]/60"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none transition-colors focus:border-primary/60"
               />
             </div>
             {loginError && (
-              <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs text-red-400">
+              <div className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
                 {loginError}
               </div>
             )}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-full bg-[#d4af37] py-2.5 text-xs font-semibold tracking-wide uppercase text-black hover:bg-[#e2be4b] disabled:opacity-50"
+              className="w-full rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
-              {submitting ? "Authenticating..." : "Enter Control Suite"}
+              {submitting ? "Signing in..." : "Continue"}
             </button>
           </form>
+          </div>
         </div>
       </div>
     );

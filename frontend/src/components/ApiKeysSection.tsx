@@ -81,7 +81,7 @@ export function ApiKeysSection() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">API Keys.</h1>
         <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#d4af37]" />
+          <ShieldCheck className="h-3.5 w-3.5 text-primary" />
           Your keys are stored encrypted and are only shown as the last 4 characters. Hermes uses them for your agents.
         </p>
       </div>
@@ -94,7 +94,7 @@ export function ApiKeysSection() {
             <div key={p.id} className="space-y-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <KeyRound className="h-4 w-4 text-[#d4af37]" />
+                  <KeyRound className="h-4 w-4 text-primary" />
                   <div>
                     <div className="text-sm font-semibold">{p.label}</div>
                     <div className="font-mono text-[10px] text-muted">{p.env_var}</div>
@@ -105,12 +105,12 @@ export function ApiKeysSection() {
                     <>
                       <span className="font-mono text-muted">{cred.key_preview}</span>
                       {cred.last_verify_status === "valid" && (
-                        <span className="inline-flex items-center gap-1 text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-success">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Works
                         </span>
                       )}
                       {cred.last_verify_status === "invalid" && (
-                        <span className="inline-flex items-center gap-1 text-red-400">
+                        <span className="inline-flex items-center gap-1 text-danger">
                           <XCircle className="h-3.5 w-3.5" /> Rejected
                         </span>
                       )}
@@ -128,13 +128,13 @@ export function ApiKeysSection() {
                   value={inputs[p.id] || ""}
                   onChange={(e) => setInputs((i) => ({ ...i, [p.id]: e.target.value }))}
                   placeholder={cred ? `Replace key (${p.key_hint})` : `Paste your ${p.label} key (${p.key_hint})`}
-                  className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2 font-mono text-xs outline-none focus:border-[#d4af37]/60"
+                  className="flex-1 rounded-md border border-border bg-background px-3.5 py-2 font-mono text-xs outline-none focus:border-primary/60"
                 />
                 <div className="flex gap-2">
                   <button
                     disabled={busy === p.id || !(inputs[p.id] || "").trim()}
                     onClick={() => save(p.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#d4af37] px-4 py-2 text-xs font-semibold text-black hover:bg-[#e2be4b] disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-40"
                   >
                     {busy === p.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Save
@@ -144,7 +144,7 @@ export function ApiKeysSection() {
                       <button
                         disabled={busy === p.id}
                         onClick={() => test(p.id)}
-                        className="rounded-full border border-border px-3 py-2 text-xs hover:border-[#d4af37]/40 disabled:opacity-40"
+                        className="rounded-md border border-border px-3 py-2 text-xs hover:border-primary/40 disabled:opacity-40"
                       >
                         Test
                       </button>
@@ -152,7 +152,7 @@ export function ApiKeysSection() {
                         disabled={busy === p.id}
                         onClick={() => remove(p)}
                         aria-label={`Delete ${p.label} key`}
-                        className="rounded-full border border-border px-3 py-2 text-xs text-red-400 hover:border-red-500/40 disabled:opacity-40"
+                        className="rounded-md border border-border px-3 py-2 text-xs text-danger hover:border-danger/40 disabled:opacity-40"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -164,7 +164,7 @@ export function ApiKeysSection() {
               {result && (
                 <div
                   className={`flex items-start justify-between gap-2 rounded-lg px-3 py-2 text-[11px] ${
-                    result.ok ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
+                    result.ok ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
                   }`}
                 >
                   <span>{result.text}</span>

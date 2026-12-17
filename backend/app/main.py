@@ -2,6 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import (
     routes_agent,
@@ -18,17 +20,21 @@ from app.api import (
 )
 from app.core.bootstrap import bootstrap_database
 from app.core.config import get_settings
-from app.core.database import AsyncSessionLocal, Base, engine
+from app.core.database import Base, engine
 
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Several uvicorn workers start at once: serialize schema creation and seeding with a
+    # PostgreSQL advisory lock, or two workers race to create the same new table.
     async with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            await conn.execute(text("SELECT pg_advisory_xact_lock(726354981)"))
         await conn.run_sync(Base.metadata.create_all)
-    async with AsyncSessionLocal() as db:
-        await bootstrap_database(db)
+        async with AsyncSession(bind=conn, expire_on_commit=False) as db:
+            await bootstrap_database(db)
     yield
 
 

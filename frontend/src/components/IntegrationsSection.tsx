@@ -73,7 +73,7 @@ export function IntegrationsSection() {
       </div>
 
       {feedback && (
-        <div className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs">{feedback}</div>
+        <div className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-xs">{feedback}</div>
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -82,13 +82,13 @@ export function IntegrationsSection() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  <Plug className="h-4 w-4 text-[#d4af37]" />
+                  <Plug className="h-4 w-4 text-primary" />
                   {item.provider_name}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                     item.connection_status === "connected"
-                      ? "bg-emerald-500/15 text-emerald-400"
+                      ? "bg-success/15 text-success"
                       : "bg-zinc-500/20 text-zinc-400"
                   }`}
                 >
@@ -99,7 +99,7 @@ export function IntegrationsSection() {
               <div className="text-xs text-muted space-y-1">
                 <div>Configured: {item.is_configured ? "Yes" : "No (check .env)"}</div>
                 <div>Last Activity: {item.last_activity_at ? new Date(item.last_activity_at).toLocaleString() : "Never"}</div>
-                {item.last_error && <div className="text-red-400 break-words">Error: {item.last_error}</div>}
+                {item.last_error && <div className="text-danger break-words">Error: {item.last_error}</div>}
               </div>
             </div>
 
@@ -112,7 +112,7 @@ export function IntegrationsSection() {
               </button>
               <button
                 onClick={() => testConn(item.provider_name)}
-                className="inline-flex items-center gap-1 rounded-full bg-[#d4af37] px-3 py-1.5 text-xs font-semibold text-black hover:bg-[#e2be4b]"
+                className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" /> Test
               </button>
