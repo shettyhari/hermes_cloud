@@ -4,9 +4,11 @@ import React from "react";
 import {
   Activity,
   Bot,
+  Boxes,
   Brain,
   CheckCircle2,
   Command,
+  KeyRound,
   LayoutGrid,
   LogOut,
   Menu,
@@ -26,6 +28,8 @@ export type NavSection =
   | "overview"
   | "chat"
   | "agent"
+  | "agents"
+  | "keys"
   | "conversations"
   | "integrations"
   | "memory"
@@ -36,7 +40,9 @@ export type NavSection =
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Command Center", icon: LayoutGrid },
   { id: "chat", label: "AI Workspace", icon: Sparkles },
-  { id: "agent", label: "Agent Control", icon: Bot },
+  { id: "agents", label: "Agents", icon: Boxes },
+  { id: "keys", label: "API Keys", icon: KeyRound },
+  { id: "agent", label: "Runtime Control", icon: Bot },
   { id: "conversations", label: "Conversations", icon: MessageSquare },
   { id: "integrations", label: "Integrations", icon: Network },
   { id: "memory", label: "Intelligence", icon: Brain },

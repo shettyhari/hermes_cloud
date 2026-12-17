@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Check, Copy, Pencil, Plus, Search, Send, Square, Trash2, Wrench, X } from "lucide-react";
-import { apiFetch, Conversation, Message } from "@/lib/api";
+import { apiFetch, Conversation, HermesAgent, Message } from "@/lib/api";
 
 export function ChatSection() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -19,6 +19,8 @@ export function ChatSection() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  const [agents, setAgents] = useState<HermesAgent[]>([]);
+  const [newChatAgentId, setNewChatAgentId] = useState<string>("");
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -38,7 +40,19 @@ export function ChatSection() {
 
   useEffect(() => {
     loadConversations();
+    apiFetch<HermesAgent[]>("/api/agents")
+      .then((list) => {
+        const ready = list.filter((a) => a.status === "ready");
+        setAgents(ready);
+        const def = ready.find((a) => a.is_default) || ready[0];
+        if (def) setNewChatAgentId(def.id);
+      })
+      .catch(() => setAgents([]));
   }, []);
+
+  const activeConversation = conversations.find((c) => c.id === activeId);
+  const currentAgentName =
+    activeConversation?.agent_name || agents.find((a) => a.id === newChatAgentId)?.display_name || "Wilson";
 
   useEffect(() => {
     if (activeId) {
@@ -55,7 +69,7 @@ export function ChatSection() {
   const handleNewChat = async () => {
     const conv = await apiFetch<Conversation>("/api/chat/conversations", {
       method: "POST",
-      body: JSON.stringify({ title: "New Conversation" }),
+      body: JSON.stringify({ title: "New Conversation", agent_id: newChatAgentId || undefined }),
     });
     setConversations((prev) => [conv, ...prev]);
     setActiveId(conv.id);
@@ -142,7 +156,11 @@ export function ChatSection() {
         },
         credentials: "include",
         signal: controller.signal,
-        body: JSON.stringify({ content: prompt, conversation_id: activeId }),
+        body: JSON.stringify({
+          content: prompt,
+          conversation_id: activeId,
+          agent_id: activeId ? undefined : newChatAgentId || undefined,
+        }),
       });
 
       if (!res.ok || !res.body) {
@@ -212,6 +230,20 @@ export function ChatSection() {
           >
             <Plus className="h-3.5 w-3.5" /> New Chat
           </button>
+          {agents.length > 1 && (
+            <select
+              value={newChatAgentId}
+              onChange={(e) => setNewChatAgentId(e.target.value)}
+              title="Agent for new chats"
+              className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs outline-none focus:border-[#d4af37]/60"
+            >
+              {agents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  New chats with: {a.display_name}
+                </option>
+              ))}
+            </select>
+          )}
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted" />
             <input
@@ -267,7 +299,10 @@ export function ChatSection() {
                 <>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{c.title}</div>
-                    <div className="mt-0.5 text-[10px] text-muted">{new Date(c.last_message_at).toLocaleDateString()}</div>
+                    <div className="mt-0.5 truncate text-[10px] text-muted">
+                      {c.agent_name ? `${c.agent_name} · ` : ""}
+                      {new Date(c.last_message_at).toLocaleDateString()}
+                    </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
@@ -298,8 +333,10 @@ export function ChatSection() {
       <div className="flex flex-1 flex-col bg-background">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
-            <h1 className="text-sm font-semibold">Wilson Agent Chat</h1>
-            <p className="text-[11px] text-muted">Direct streaming connection to official Wilson runtime</p>
+            <h1 className="text-sm font-semibold">{currentAgentName}</h1>
+            <p className="text-[11px] text-muted">
+              {activeConversation ? "Chatting with this agent in Hermes" : "New chats start with this agent"}
+            </p>
           </div>
           <button
             onClick={handleNewChat}

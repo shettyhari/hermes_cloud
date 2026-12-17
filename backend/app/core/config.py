@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     HERMES_DATA_DIR: str = "/hermes-data"
     HERMES_CONTAINER_NAME: str = "hermes-agent"
     HERMES_CONTROL_URL: str = ""
+    # Fernet key for API keys stored in PostgreSQL (derived from JWT_SECRET_KEY when empty)
+    CREDENTIALS_ENCRYPTION_KEY: str = ""
     OPENAI_API_KEY: str = ""
 
     # Telegram

@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.core.security import hash_password
 from app.models.models import (
     Agent,
+    AgentProfile,
     AgentSetting,
     Channel,
     ChannelIntegration,
@@ -158,6 +159,26 @@ async def bootstrap_database(db: AsyncSession) -> None:
             "max_tokens": 4096,
         }.items():
             db.add(AgentSetting(agent_id=agent.id, setting_key=k, setting_value=v, is_sensitive=False))
+
+    # 4b. The primary agent is the Hermes "default" profile, owned by the initial admin.
+    res = await db.execute(select(AgentProfile).where(AgentProfile.agent_id == agent.id))
+    if not res.scalar_one_or_none():
+        db.add(
+            AgentProfile(
+                agent_id=agent.id,
+                owner_user_id=admin_user.id,
+                profile_name="default",
+                display_name="Wilson (Default)",
+                description="The main Hermes agent (default profile).",
+                is_default=True,
+                provisioning_status="ready",
+            )
+        )
+    # Setups interrupted by a restart can never finish: let the user retry them.
+    res = await db.execute(select(AgentProfile).where(AgentProfile.provisioning_status == "provisioning"))
+    for stuck in res.scalars().all():
+        stuck.provisioning_status = "error"
+        stuck.last_error = "Setup was interrupted by a server restart. Retry to finish it."
 
     # 5. Default System Settings
     sys_defaults = {

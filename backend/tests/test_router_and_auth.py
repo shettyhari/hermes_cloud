@@ -2,6 +2,7 @@ import os
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 # Configure test SQLite DB before importing app
@@ -289,3 +290,129 @@ async def test_agent_config_sync_conversations_users_and_tasks_crud(tmp_path, mo
 
         r_task_del = await client.delete(f"/api/tasks/{task_id}", headers=headers)
         assert r_task_del.status_code == 200
+
+
+# --- Per-agent Hermes profiles, provider keys, ownership ------------------------------------
+async def _login(client, email="admin@hermescloud.com", password="ChangeMe123!"):
+    r = await client.post("/api/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+@pytest.mark.asyncio
+async def test_agents_keys_and_isolation(tmp_path, monkeypatch):
+    import asyncio
+
+    from app.api import routes_agents
+    from app.core.crypto import decrypt_secret
+    from app.models.models import Agent, AgentProfile
+    from app.services import hermes_profiles
+
+    calls = {"create": [], "apply": [], "delete": []}
+
+    async def fake_create(name, description, apply):
+        calls["create"].append((name, apply))
+        return {"state": {"model": apply["config"].get("model.default"), "provider": "openai-api"}}
+
+    async def fake_apply(name, apply):
+        calls["apply"].append((name, apply))
+        return {"state": {"model": (apply.get("config") or {}).get("model.default"), "soul": "x"}}
+
+    async def fake_delete(name):
+        calls["delete"].append(name)
+        return {"status": "deleted"}
+
+    monkeypatch.setattr(routes_agents, "bridge_create_profile", fake_create)
+    monkeypatch.setattr(routes_agents, "bridge_apply", fake_apply)
+    monkeypatch.setattr(routes_agents, "bridge_delete_profile", fake_delete)
+    monkeypatch.setattr(hermes_profiles.settings, "HERMES_DATA_DIR", str(tmp_path))
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        admin = await _login(client)
+
+        # Default agent is registered from bootstrap
+        agents = (await client.get("/api/agents", headers=admin)).json()
+        assert any(a["is_default"] and a["profile_name"] == "default" for a in agents)
+
+        # Provider key: stored encrypted, never returned
+        r = await client.put("/api/credentials/openai-api", headers=admin, json={"api_key": "sk-test-1234567890abcd"})
+        assert r.status_code == 200 and r.json()["key_preview"] == "••••abcd"
+        creds = (await client.get("/api/credentials", headers=admin)).json()
+        assert creds[0]["provider"] == "openai-api" and "sk-test" not in str(creds)
+        assert (await client.put("/api/credentials/nope", headers=admin, json={"api_key": "x" * 10})).status_code == 404
+        providers = (await client.get("/api/providers", headers=admin)).json()
+        assert next(p for p in providers if p["id"] == "openai-api")["has_key"] is True
+
+        # Create agent -> provisioned in background with model, provider key, server key, SOUL
+        r = await client.post("/api/agents", headers=admin, json={
+            "display_name": "Sales Bot", "provider": "openai-api", "model": "gpt-4o-mini",
+            "system_prompt": "You sell things."})
+        assert r.status_code == 202, r.text
+        agent = r.json()
+        assert agent["status"] == "provisioning" and agent["profile_name"].startswith("salesbot")
+        for _ in range(50):
+            agent = (await client.get(f"/api/agents/{agent['id']}", headers=admin)).json()
+            if agent["status"] != "provisioning":
+                break
+            await asyncio.sleep(0.05)
+        assert agent["status"] == "ready", agent
+        name, apply = calls["create"][0]
+        assert name == agent["profile_name"]
+        assert apply["config"] == {"model.provider": "openai-api", "model.default": "gpt-4o-mini"}
+        assert apply["env"]["OPENAI_API_KEY"] == "sk-test-1234567890abcd"
+        assert apply["env"]["API_SERVER_KEY"].startswith("hc_")
+        assert apply["soul"] == "You sell things."
+
+        # Runtime targets the profile prefix with its own key and data dir
+        async with TestSessionLocal() as db:
+            prof = (await db.execute(select(AgentProfile).where(AgentProfile.profile_name == name))).scalar_one()
+            rt = hermes_profiles.runtime_for(await db.get(Agent, prof.agent_id), prof)
+            assert rt.base_url.endswith(f"/p/{name}")
+            assert rt.api_key == decrypt_secret(prof.api_server_key_encrypted)
+            assert rt.data_dir == tmp_path / "profiles" / name
+
+        # Update model -> applied to Hermes, SOUL untouched when not changed
+        r = await client.patch(f"/api/agents/{agent['id']}", headers=admin, json={"model": "gpt-4.1"})
+        assert r.status_code == 200 and r.json()["model"] == "gpt-4.1"
+        assert calls["apply"][-1][1]["config"]["model.default"] == "gpt-4.1"
+        assert "soul" not in calls["apply"][-1][1]
+
+        # Chat conversation bound to the agent
+        r = await client.post("/api/chat/conversations", headers=admin, json={"title": "t", "agent_id": agent["id"]})
+        assert r.status_code == 200 and r.json()["agent_name"] == "Sales Bot"
+
+        # Another user cannot see or use it
+        r = await client.post("/api/users", headers=admin, json={
+            "email": "u2@example.com", "full_name": "U Two", "password": "Password123!", "role_name": "standard_user"})
+        assert r.status_code == 201, r.text
+        user2 = await _login(client, "u2@example.com", "Password123!")
+        assert (await client.get("/api/agents", headers=user2)).json() == []
+        assert (await client.get(f"/api/agents/{agent['id']}", headers=user2)).status_code == 404
+        assert (await client.post("/api/chat/conversations", headers=user2,
+                                  json={"title": "x", "agent_id": agent["id"]})).status_code == 404
+        assert (await client.get(f"/api/skills?agent_id={agent['id']}", headers=user2)).status_code == 404
+        assert (await client.get("/api/credentials", headers=user2)).json() == []
+
+        # Default agent cannot be deleted; others delete their profile and conversations
+        default_id = next(a["id"] for a in agents if a["is_default"])
+        assert (await client.delete(f"/api/agents/{default_id}", headers=admin)).status_code == 400
+        assert (await client.delete(f"/api/agents/{agent['id']}", headers=admin)).status_code == 200
+        assert calls["delete"] == [name]
+        convs = (await client.get("/api/chat/conversations", headers=admin)).json()
+        assert all(c.get("agent_id") != agent["id"] for c in convs)
+
+
+def test_secret_files_not_readable_via_memory(tmp_path):
+    from app.services.hermes_adapter import HermesAdapter, HermesAdapterError
+
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=sk-secret")
+    (tmp_path / "profiles" / "abc123").mkdir(parents=True)
+    (tmp_path / "profiles" / "abc123" / "MEMORY.md").write_text("other agent")
+    (tmp_path / "MEMORY.md").write_text("mine")
+    h = HermesAdapter()
+    h.data_dir = tmp_path
+    assert h.read_memory_file("MEMORY.md") == "mine"
+    for path in (".env", "profiles/abc123/MEMORY.md", "auth.json"):
+        with pytest.raises(HermesAdapterError):
+            h.read_memory_file(path)

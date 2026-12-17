@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.models.models import Agent, AgentSession, Channel, Conversation, Message, User
+from app.models.models import Agent, AgentProfile, AgentSession, Channel, Conversation, Message, User
 from app.schemas.schemas import (
     ChatMessageRequest,
     ConversationOut,
@@ -18,10 +18,31 @@ from app.schemas.schemas import (
     CreateConversationRequest,
     MessageOut,
 )
+from app.api.routes_agents import get_accessible_profile
+from app.services.hermes_profiles import PRIMARY_AGENT_NAME
 from app.services.message_router import MessageRouter, NormalizedIncomingMessage
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 router_engine = MessageRouter()
+
+
+async def _agent_names(db: AsyncSession, agent_ids) -> dict:
+    ids = list({a for a in agent_ids if a})
+    if not ids:
+        return {}
+    res = await db.execute(select(AgentProfile.agent_id, AgentProfile.display_name).where(AgentProfile.agent_id.in_(ids)))
+    return {aid: name for aid, name in res.all()}
+
+
+async def _resolve_agent(db: AsyncSession, user: User, agent_id) -> Agent:
+    """The agent to use for a new conversation: the requested one if the user may use it."""
+    if agent_id:
+        profile = await get_accessible_profile(db, user, agent_id)
+        if profile.provisioning_status != "ready":
+            raise HTTPException(status_code=409, detail="This agent is not ready yet")
+        return profile.agent
+    res = await db.execute(select(Agent).where(Agent.name == PRIMARY_AGENT_NAME))
+    return res.scalar_one()
 
 
 @router.get("/conversations", response_model=List[ConversationOut])
@@ -46,6 +67,7 @@ async def list_my_dashboard_conversations(
     res = await db.execute(stmt)
     convs = res.scalars().all()
 
+    names = await _agent_names(db, [c.agent_id for c in convs])
     out: List[ConversationOut] = []
     for c in convs:
         cnt_res = await db.execute(select(func.count(Message.id)).where(Message.conversation_id == c.id))
@@ -59,6 +81,8 @@ async def list_my_dashboard_conversations(
                 user_name=c.user.full_name,
                 status=c.status,
                 hermes_session_key=c.session.hermes_session_key if c.session else None,
+                agent_id=c.agent_id,
+                agent_name=names.get(c.agent_id),
                 last_message_at=c.last_message_at,
                 created_at=c.created_at,
                 message_count=msg_count,
@@ -75,8 +99,7 @@ async def create_conversation(
 ):
     ch_res = await db.execute(select(Channel).where(Channel.code == "dashboard"))
     channel = ch_res.scalar_one()
-    ag_res = await db.execute(select(Agent).where(Agent.name == "hermes-primary"))
-    agent = ag_res.scalar_one()
+    agent = await _resolve_agent(db, current_user, payload.agent_id)
 
     conv = Conversation(
         user_id=current_user.id,
@@ -107,6 +130,8 @@ async def create_conversation(
         user_name=current_user.full_name,
         status=conv.status,
         hermes_session_key=session_key,
+        agent_id=agent.id,
+        agent_name=(await _agent_names(db, [agent.id])).get(agent.id),
         last_message_at=conv.last_message_at,
         created_at=conv.created_at,
         message_count=0,
@@ -217,6 +242,10 @@ async def stream_chat(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    agent_id = None
+    if payload.agent_id and not payload.conversation_id:
+        agent_id = (await _resolve_agent(db, current_user, payload.agent_id)).id
+
     incoming = NormalizedIncomingMessage(
         channel_code="dashboard",
         external_user_id=str(current_user.id),
@@ -227,6 +256,7 @@ async def stream_chat(
         attachments=payload.attachments,
         user_id=current_user.id,
         conversation_id=payload.conversation_id,
+        agent_id=agent_id,
     )
 
     async def event_generator():

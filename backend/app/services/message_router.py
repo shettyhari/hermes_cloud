@@ -23,6 +23,7 @@ from app.models.models import (
     WebhookEvent,
 )
 from app.services.hermes_adapter import HermesAdapter
+from app.services.hermes_profiles import PRIMARY_AGENT_NAME, load_runtime
 
 
 def utcnow() -> datetime:
@@ -41,6 +42,7 @@ class NormalizedIncomingMessage:
     metadata: Dict[str, Any] = field(default_factory=dict)
     user_id: Optional[uuid.UUID] = None
     conversation_id: Optional[uuid.UUID] = None
+    agent_id: Optional[uuid.UUID] = None  # dashboard: agent for a NEW conversation (access-checked by caller)
 
 
 class MessageRouter:
@@ -147,7 +149,12 @@ class MessageRouter:
         ch_res = await db.execute(select(Channel).where(Channel.code == incoming.channel_code))
         channel = ch_res.scalar_one()
 
-        ag_res = await db.execute(select(Agent).where(Agent.name == "hermes-primary"))
+        # New conversations use the requested agent (dashboard) or the primary agent; existing
+        # conversations stay on the agent they were created with.
+        agent_query = select(Agent).where(Agent.name == PRIMARY_AGENT_NAME)
+        if incoming.agent_id:
+            agent_query = select(Agent).where(Agent.id == incoming.agent_id)
+        ag_res = await db.execute(agent_query)
         agent = ag_res.scalar_one()
 
         conversation: Optional[Conversation] = None
@@ -182,6 +189,10 @@ class MessageRouter:
             )
             db.add(conversation)
             await db.flush()
+
+        if conversation.agent_id != agent.id:
+            ag_res = await db.execute(select(Agent).where(Agent.id == conversation.agent_id))
+            agent = ag_res.scalar_one()
 
         sess_res = await db.execute(select(AgentSession).where(AgentSession.conversation_id == conversation.id))
         session = sess_res.scalar_one_or_none()
@@ -281,12 +292,12 @@ class MessageRouter:
             await db.commit()
 
             context_msgs = await self._build_context_messages(db, conversation.id)
-            hermes = HermesAdapter()
+            hermes = HermesAdapter(await load_runtime(db, agent))
             try:
                 result = await hermes.chat_completion(
                     session_key=session.hermes_session_key,
                     messages=context_msgs,
-                    model=agent.active_model,
+                    model=None,
                 )
                 assistant_msg = Message(
                     conversation_id=conversation.id,
@@ -373,7 +384,7 @@ class MessageRouter:
             }
 
             context_msgs = await self._build_context_messages(db, conversation.id)
-            hermes = HermesAdapter()
+            hermes = HermesAdapter(await load_runtime(db, agent))
             final_content = ""
             final_model = agent.active_model
             final_usage: Dict[str, int] = {}
@@ -383,7 +394,7 @@ class MessageRouter:
                 async for event in hermes.stream_chat_completion(
                     session_key=session.hermes_session_key,
                     messages=context_msgs,
-                    model=agent.active_model,
+                    model=None,
                 ):
                     if event["type"] == "tool_call":
                         db.add(

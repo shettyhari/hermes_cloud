@@ -15,6 +15,9 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
+# Sentinel model id: Hermes answers with the profile's own configured model/provider.
+HERMES_PROFILE_MODEL = "hermes-agent"
+
 
 class HermesAdapterError(Exception):
     pass
@@ -27,10 +30,17 @@ class HermesAdapter:
     (API_SERVER_ENABLED=true on port 8642) and inspects native memory read-only.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, runtime: Optional[Any] = None) -> None:
+        """`runtime` (services.hermes_profiles.AgentRuntime) targets one agent's Hermes profile:
+        its /p/<profile> API prefix, its own API_SERVER_KEY and its own data directory.
+        Without it the adapter talks to the default profile."""
         self.base_url = settings.HERMES_API_URL.rstrip("/")
         self.api_key = settings.HERMES_API_KEY
         self.data_dir = Path(settings.HERMES_DATA_DIR)
+        if runtime is not None:
+            self.base_url = runtime.base_url
+            self.api_key = runtime.api_key
+            self.data_dir = runtime.data_dir
         self.container_name = settings.HERMES_CONTAINER_NAME
 
     def _headers(self, session_key: Optional[str] = None) -> Dict[str, str]:
@@ -91,7 +101,7 @@ class HermesAdapter:
         model: Optional[str] = None,
     ) -> Dict[str, Any]:
         payload = {
-            "model": model or settings.HERMES_DEFAULT_MODEL,
+            "model": model or HERMES_PROFILE_MODEL,
             "messages": messages,
             "user": session_key,
             "stream": False,
@@ -129,7 +139,7 @@ class HermesAdapter:
         model: Optional[str] = None,
     ) -> AsyncIterator[Dict[str, Any]]:
         payload = {
-            "model": model or settings.HERMES_DEFAULT_MODEL,
+            "model": model or HERMES_PROFILE_MODEL,
             "messages": messages,
             "user": session_key,
             "stream": True,
@@ -337,6 +347,14 @@ class HermesAdapter:
 
     def read_memory_file(self, relative_path: str) -> str:
         target = self._safe_resolve(relative_path)
+        rel_parts = target.relative_to(self.data_dir.resolve()).parts
+        if (
+            target.name.startswith(".env")
+            or target.name in {"auth.json", "config.yaml.lock"}
+            or rel_parts[0] in {"profiles", "hermes-agent", "pairing", "tools"}
+        ):
+            # Secrets (provider/API keys) and other agents' profiles are never readable here.
+            raise HermesAdapterError("This file is protected and cannot be viewed")
         if not target.is_file():
             raise HermesAdapterError("Memory file not found")
         if target.suffix == ".db":

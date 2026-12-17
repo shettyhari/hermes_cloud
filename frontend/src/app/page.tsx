@@ -7,6 +7,8 @@ import { NavSection, Sidebar } from "@/components/Sidebar";
 import { OverviewSection } from "@/components/OverviewSection";
 import { ChatSection } from "@/components/ChatSection";
 import { AgentSection } from "@/components/AgentSection";
+import { AgentsSection } from "@/components/AgentsSection";
+import { ApiKeysSection } from "@/components/ApiKeysSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { MemorySection } from "@/components/MemorySection";
 import { ConversationsSection } from "@/components/ConversationsSection";
@@ -144,6 +146,8 @@ export default function HomePage() {
       <main className="flex-1 pt-12 md:pt-0 overflow-y-auto">
         {active === "overview" && <OverviewSection />}
         {active === "chat" && <ChatSection />}
+        {active === "agents" && <AgentsSection onOpenKeys={() => setActive("keys")} />}
+        {active === "keys" && <ApiKeysSection />}
         {active === "agent" && <AgentSection />}
         {active === "skills" && <SkillsSection />}
         {active === "memory" && <MemorySection />}

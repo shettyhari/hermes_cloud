@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     routes_agent,
+    routes_agents,
     routes_auth,
     routes_chat,
     routes_conversations,
@@ -49,6 +50,7 @@ app.include_router(routes_monitoring.router)
 app.include_router(routes_auth.router)
 app.include_router(routes_chat.router)
 app.include_router(routes_agent.router)
+app.include_router(routes_agents.router)
 app.include_router(routes_skills.router)
 app.include_router(routes_memory.router)
 app.include_router(routes_conversations.router)

@@ -18,6 +18,8 @@ export interface Conversation {
   user_name: string;
   status: string;
   hermes_session_key?: string | null;
+  agent_id?: string | null;
+  agent_name?: string | null;
   last_message_at: string;
   created_at: string;
   message_count: number;
@@ -33,6 +35,44 @@ export interface Message {
   delivery_status: string;
   error_message?: string | null;
   created_at: string;
+}
+
+export interface HermesAgent {
+  id: string;
+  display_name: string;
+  description?: string | null;
+  profile_name: string;
+  provider?: string | null;
+  provider_label?: string | null;
+  model?: string | null;
+  system_prompt?: string | null;
+  is_default: boolean;
+  status: "ready" | "provisioning" | "error";
+  last_error?: string | null;
+  last_applied_at?: string | null;
+  owner_user_id: string;
+  owner_email?: string | null;
+  created_at: string;
+  hermes_env_keys?: string[];
+}
+
+export interface ProviderInfo {
+  id: string;
+  label: string;
+  env_var: string;
+  key_hint: string;
+  suggested_models: string[];
+  has_key: boolean;
+}
+
+export interface ProviderCredentialInfo {
+  provider: string;
+  provider_label: string;
+  label?: string | null;
+  key_preview: string;
+  last_verify_status?: "valid" | "invalid" | null;
+  last_verified_at?: string | null;
+  updated_at: string;
 }
 
 export async function apiFetch<T = unknown>(path: string, init?: RequestInit): Promise<T> {

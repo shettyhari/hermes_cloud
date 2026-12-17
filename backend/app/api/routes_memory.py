@@ -3,14 +3,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.core.security import get_current_user, require_roles
 from app.models.models import User
 from app.schemas.schemas import MemoryFileWriteRequest
+from app.api.routes_agents import agent_adapter
 from app.services.hermes_adapter import HermesAdapter, HermesAdapterError
 
 router = APIRouter(prefix="/api/memory", tags=["memory"])
 
 
 @router.get("/files")
-async def list_memory_files(_: User = Depends(get_current_user)):
-    hermes = HermesAdapter()
+async def list_memory_files(_: User = Depends(get_current_user), adapter: HermesAdapter = Depends(agent_adapter)):
+    hermes = adapter
     return {
         "files": hermes.list_memory_files(),
         "read_only_notice": "Allowlisted .md memory files are editable by Admins; state.db and .env remain protected.",
@@ -21,8 +22,9 @@ async def list_memory_files(_: User = Depends(get_current_user)):
 async def read_memory_file(
     path: str = Query(..., min_length=1),
     _: User = Depends(get_current_user),
+    adapter: HermesAdapter = Depends(agent_adapter),
 ):
-    hermes = HermesAdapter()
+    hermes = adapter
     try:
         content = hermes.read_memory_file(path)
         return {"path": path, "content": content}
@@ -34,8 +36,9 @@ async def read_memory_file(
 async def write_memory_file(
     payload: MemoryFileWriteRequest,
     _: User = Depends(require_roles("super_admin", "admin")),
+    adapter: HermesAdapter = Depends(agent_adapter),
 ):
-    hermes = HermesAdapter()
+    hermes = adapter
     try:
         return hermes.write_memory_file(payload.path, payload.content)
     except HermesAdapterError as exc:
@@ -46,8 +49,9 @@ async def write_memory_file(
 async def delete_memory_file(
     path: str = Query(..., min_length=1),
     _: User = Depends(require_roles("super_admin", "admin")),
+    adapter: HermesAdapter = Depends(agent_adapter),
 ):
-    hermes = HermesAdapter()
+    hermes = adapter
     try:
         return hermes.delete_memory_file(path)
     except HermesAdapterError as exc:
@@ -59,6 +63,7 @@ async def delete_memory_file(
 async def search_memory(
     q: str = Query(..., min_length=1),
     _: User = Depends(get_current_user),
+    adapter: HermesAdapter = Depends(agent_adapter),
 ):
-    hermes = HermesAdapter()
+    hermes = adapter
     return {"query": q, "matches": hermes.search_memory(q)}

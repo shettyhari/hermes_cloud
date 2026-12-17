@@ -48,11 +48,13 @@ class UserUpdate(BaseModel):
 # --- Chat & Conversations ---
 class CreateConversationRequest(BaseModel):
     title: str = "New Conversation"
+    agent_id: Optional[uuid.UUID] = None
 
 
 class ChatMessageRequest(BaseModel):
     content: str = Field(min_length=1)
     conversation_id: Optional[uuid.UUID] = None
+    agent_id: Optional[uuid.UUID] = None
     attachments: List[Dict[str, Any]] = Field(default_factory=list)
 
 
@@ -76,6 +78,8 @@ class ConversationOut(BaseModel):
     user_name: str
     status: str
     hermes_session_key: Optional[str] = None
+    agent_id: Optional[uuid.UUID] = None
+    agent_name: Optional[str] = None
     last_message_at: datetime
     created_at: datetime
     message_count: int = 0

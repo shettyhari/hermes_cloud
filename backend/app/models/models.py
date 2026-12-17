@@ -322,3 +322,47 @@ class ApiUsageLog(Base):
     status: Mapped[str] = mapped_column(String(24), default="success", nullable=False)
     error_message: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+# --- Per-agent Hermes profiles & provider credentials (multi-tenant ready: owner_user_id) ---
+class ProviderCredential(Base):
+    """A model-provider API key owned by one user. The key is Fernet-encrypted at rest and
+    copied into the Hermes profile .env of every agent of that owner that uses the provider."""
+
+    __tablename__ = "provider_credentials"
+    __table_args__ = (UniqueConstraint("owner_user_id", "provider", name="uq_provider_credential_owner_provider"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[Optional[str]] = mapped_column(String(120))
+    key_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    key_last4: Mapped[str] = mapped_column(String(8), nullable=False, default="")
+    last_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    last_verify_status: Mapped[Optional[str]] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class AgentProfile(Base):
+    """1:1 extension of `agents`: binds a dashboard agent to a Hermes profile and its owner."""
+
+    __tablename__ = "agent_profiles"
+
+    agent_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("agents.id", ondelete="CASCADE"), primary_key=True)
+    owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    profile_name: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    display_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text)
+    provider: Mapped[Optional[str]] = mapped_column(String(64))
+    model: Mapped[Optional[str]] = mapped_column(String(200))
+    system_prompt: Mapped[Optional[str]] = mapped_column(Text)
+    api_server_key_encrypted: Mapped[Optional[str]] = mapped_column(Text)
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    provisioning_status: Mapped[str] = mapped_column(String(32), default="ready", nullable=False)
+    last_error: Mapped[Optional[str]] = mapped_column(Text)
+    last_applied_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    agent: Mapped["Agent"] = relationship()
